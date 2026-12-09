@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My San Siro</title>
+  <style>
+    :root {
+      --ac-red: #E30613;
+      --ac-red-dark: #b8030e;
+      --ac-black: #0d0d0d;
+      --ac-gold: #d4af37;
+      --card-bg: #1c1c1e;
+      --input-bg: #2c2c2e;
+      --text-light: #ffffff;
+      --text-muted: #a1a1a6;
+      --border-color: #38383a;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--ac-black);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: #121214;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    header {
+      background: linear-gradient(180deg, #220306 0%, #121214 100%);
+      padding: 2.2rem 1.5rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .milan-logo-img {
+      height: 70px;
+      width: auto;
+      margin: 0 auto 0.8rem;
+      display: block;
+      filter: drop-shadow(0 4px 15px rgba(227, 6, 19, 0.5));
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(180deg, #ffffff 0%, #d1d1d6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    main {
+      flex: 1;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .actions-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1.2rem;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, var(--ac-red) 0%, var(--ac-red-dark) 100%); color: #fff; }
+    .btn-secondary { background: var(--input-bg); color: #fff; border: 1px solid var(--border-color); }
+    .btn-secondary.active-toggle { border-color: var(--ac-red); background: #251618; }
+
+    .section-header { margin-top: 0.5rem; padding: 0 0.2rem; }
+    .section-title { font-size: 1.1rem; font-weight: 700; color: var(--text-light); }
+
+    #gamesListContainer { display: flex; flex-direction: column; gap: 0.6rem; }
+    .hidden { display: none !important; }
+
+    .season-heading {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 1.2rem 0 0.4rem 0.2rem;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .game-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--ac-red); }
+
+    .game-header { display: flex; justify-content: space-between; align-items: center; }
+    .game-title { font-size: 1rem; font-weight: 700; color: var(--text-light); }
+
+    .game-score {
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .game-score.win { color: #30d158; background: rgba(48, 209, 88, 0.15); border-color: rgba(48, 209, 88, 0.4); }
+    .game-score.draw { color: #ffd60a; background: rgba(255, 214, 10, 0.15); border-color: rgba(255, 214, 10, 0.4); }
+    .game-score.loss { color: #ff453a; background: rgba(255, 69, 58, 0.15); border-color: rgba(255, 69, 58, 0.4); }
+
+    .game-details {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .game-card.expanded .game-details { display: flex; }
+
+    .game-highlights {
+      display: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      line-height: 1.4;
+    }
+    .game-card.expanded .game-highlights { display: block; }
+    .highlights-label { font-weight: 700; color: var(--text-light); }
+    .highlights-link { color: #ffffff; font-weight: 700; text-decoration: underline; }
+
+    .game-scorers {
+      display: none;
+      margin-top: 0.7rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .game-card.expanded .game-scorers { display: block; }
+  .game-card:not(.expanded) .delete-match-btn { display: none; }
+    .scorers-title { text-align: center; font-size: 0.9rem; font-weight: 700; color: var(--text-light); margin-bottom: 0.6rem; }
+    .scorers-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .scorer-col { text-align: center; min-width: 0; }
+    .scorer-col-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); padding-bottom: 0.3rem; margin-bottom: 0.4rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .scorer-col.milan .scorer-col-title { color: #ff525d; }
+    .scorer-line { font-size: 0.82rem; color: var(--text-light); line-height: 1.5; }
+
+    .comp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(227, 6, 19, 0.15);
+      color: #ff525d;
+      border: 1px solid rgba(227, 6, 19, 0.3);
+    }
+
+    .badge-icon { width: 14px; height: 14px; object-fit: contain; }
+
+    /* Modal Form */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-card { background: #242426; border-radius: 24px; width: 100%; max-width: 440px; padding: 1.75rem; }
+    .modal-card h2 { text-align: center; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted); }
+    .input-prefix-wrapper { display: flex; align-items: stretch; background: var(--input-bg); border: 1.5px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; }
+    .prefix-tag { background: rgba(227, 6, 19, 0.2); color: #ff525d; font-weight: 700; padding: 0 0.8rem; display: flex; align-items: center; white-space: nowrap; }
+    .prefix-input { flex: 1; min-width: 0; padding: 0.8rem; background: transparent; border: none; color: #fff; font-size: 1rem; outline: none; }
+    .standard-input { width: 100%; padding: 0.85rem; background: var(--input-bg); border: 1.5px solid var(--border-color); border-radius: var(--radius-md); color: #fff; font-size: 1rem; outline: none; }
+    .competition-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; margin-top: 0.2rem; }
+    .comp-square-btn { aspect-ratio: 1/1; background: #fff; border-radius: var(--radius-md); padding: 0.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.5; border: 2px solid transparent; }
+    .comp-square-btn.selected { border-color: var(--ac-red); opacity: 1; }
+    .comp-logo { width: 65%; height: 65%; object-fit: contain; }
+    .form-actions { display: flex; gap: 0.8rem; margin-top: 1.6rem; }
+
+  /* Bottone elimina partita */
+  .delete-match-btn {
+    display: block;
+    width: 80%;
+    max-width: 150px;
+    margin: 0.5rem auto 1rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 59, 48, 0.8);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .delete-match-btn:active {
+    background: rgba(209, 31, 36, 0.8);
+  }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg" alt="AC Milan" class="milan-logo-img">
+      <h1>My San Siro</h1>
+      <p>Le tue partite del Milan allo Stadio</p>
+    </header>
+
+    <main>
+      <div class="actions-card">
+        <button class="btn btn-primary" id="openAddBtn">Add Game</button>
+        <button class="btn btn-secondary" id="toggleListBtn">
+          My Games (<span id="gamesCountBadge">0</span>)
+        </button>
+      </div>
+
+      <div id="gamesSection" class="hidden">
+        <div class="section-header">
+          <span class="section-title">Partite Viste</span>
+        </div>
+        <div id="gamesListContainer" style="margin-top: 0.8rem;"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="gameModal">
+    <div class="modal-card">
+      <h2>Nuova Partita</h2>
+      <form id="gameFormElem">
+        <div class="form-group">
+          <label>Avversario</label>
+          <div class="input-prefix-wrapper">
+            <span class="prefix-tag">Milan -</span>
+            <input type="text" id="opponentInput" class="prefix-input" placeholder="" required autocomplete="off">
+          </div>
+        </div>
+        <div class="form-group"><label>Risultato</label><input type="text" id="scoreInput" class="standard-input" placeholder="es. 2-1" autocomplete="off"></div>
+        <div class="form-group">
+          <label>Competizione</label>
+          <div class="competition-row" id="competitionRow">
+            <button type="button" class="comp-square-btn selected" data-value="Serie A"><img src="seriea.png" class="comp-logo"></button>
+            <button type="button" class="comp-square-btn" data-value="Coppa Italia"><img src="coppaitalia.png" class="comp-logo"></button>
+            <button type="button" class="comp-square-btn" data-value="Champions League"><img src="champions.png" class="comp-logo"></button>
+            <button type="button" class="comp-square-btn" data-value="Europa League"><img src="europaleague.png" class="comp-logo"></button>
+          </div>
+          <input type="hidden" id="selectedCompetition" value="Serie A">
+        </div>
+        <div class="form-group"><label>Data</label><input type="date" id="dateInput" class="standard-input" required></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="closeModalBtn">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const initialMatches = [
+      {id: "1", opponent: "Chievo", score: "3-1", competition: "Serie A", date: "2010-10-16", highlights: "https://youtu.be/NQRcMC43ENA?si=aY_Oe69I3LUqEXhU", milanScorers: "Pato 18', 30'<br>Robinho 90+3'", opponentScorers: "Ibrahimović (aut) 70'"},
+      {id: "2", opponent: "Sassuolo", score: "4-3", competition: "Serie A", date: "2016-10-02", milanScorers: "Bonaventura 9'<br>Bacca 69' (rig)<br>Locatelli 73'<br>Paletta 77'", opponentScorers: "Politano 10'<br>Acerbi 54'<br>Pellegrini 56'"},
+      {id: "3", opponent: "Empoli", score: "1-2", competition: "Serie A", date: "2017-04-23", milanScorers: "Lapadula 72'", opponentScorers: "Mchedlidze 40'<br>Thiam 67'"},
+      {id: "4", opponent: "Fiorentina", score: "5-1", competition: "Serie A", date: "2018-05-20", milanScorers: "Calhanoglu 23'<br>Cutrone 42', 59'<br>Kalinić 49'<br>Bonaventura 76'", opponentScorers: "Simeone 20'"},
+      {id: "5", opponent: "Sampdoria", score: "3-2", competition: "Serie A", date: "2018-10-28", milanScorers: "Cutrone 17'<br>Higuaín 36'<br>Suso 67'", opponentScorers: "Saponara 21'<br>Quagliarella 31'"},
+      {id: "6", opponent: "Sassuolo", score: "1-0", competition: "Serie A", date: "2019-03-02", milanScorers: "Lirola (aut) 35'", opponentScorers: ""},
+      {id: "7", opponent: "Lazio", score: "1-0", competition: "Serie A", date: "2019-04-13", milanScorers: "Kessié 79' (rig)", opponentScorers: ""},
+      {id: "8", opponent: "Lecce", score: "2-2", competition: "Serie A", date: "2019-10-20", milanScorers: "Çalhanoğlu 20'<br>Piątek 81'", opponentScorers: "Babacar 62'<br>Calderoni 90+2'"},
+      {id: "9", opponent: "Napoli", score: "1-1", competition: "Serie A", date: "2019-11-23", milanScorers: "Bonaventura 29'", opponentScorers: "Lozano 24'"},
+      {id: "10", opponent: "Liverpool", score: "1-2", competition: "Champions League", date: "2021-12-07", milanScorers: "Tomori 28'", opponentScorers: "Salah 36'<br>Origi 55'"},
+      {id: "11", opponent: "Roma", score: "3-1", competition: "Serie A", date: "2022-01-06", milanScorers: "Giroud 8' (rig)<br>Messias 17'<br>Leão 82'", opponentScorers: "Abraham 40'"},
+      {id: "12", opponent: "Udinese", score: "4-2", competition: "Serie A", date: "2022-08-13", milanScorers: "Theo Hernández 11' (rig.)<br>Rebić 15', 67'<br>Brahim Díaz 46'", opponentScorers: "Becão 2'<br>Masina 45'+4'"},
+      {id: "13", opponent: "Inter", score: "3-2", competition: "Serie A", date: "2022-09-03", milanScorers: "Leão 28', 60'<br>Giroud 54'", opponentScorers: "Brozović 21'<br>Džeko 67'"},
+      {id: "14", opponent: "Napoli", score: "1-2", competition: "Serie A", date: "2022-09-18", milanScorers: "Giroud 69'", opponentScorers: "Politano 55' (rig.)<br>Simeone 78'"},
+      {id: "15", opponent: "Juve", score: "2-0", competition: "Serie A", date: "2022-10-08", milanScorers: "Tomori 45'+1'<br>Brahim Díaz 54'", opponentScorers: ""},
+      {id: "16", opponent: "Salisburgo", score: "4-0", competition: "Champions League", date: "2022-11-02", milanScorers: "Giroud 14', 57'<br>Krunić 46'<br>Messias 90'+1'", opponentScorers: ""},
+      {id: "17", opponent: "Roma", score: "2-2", competition: "Serie A", date: "2023-01-08", milanScorers: "Kalulu 30'<br>Pobega 77'", opponentScorers: "Ibañez 87'<br>Abraham 90'+3'"},
+      {id: "18", opponent: "Tottenham", score: "1-0", competition: "Champions League", date: "2023-02-14", milanScorers: "Brahim Díaz 7'", opponentScorers: ""},
+      {id: "19", opponent: "Atalanta", score: "2-0", competition: "Serie A", date: "2023-02-26", milanScorers: "aut. Musso 25'<br>Messias 86'", opponentScorers: ""},
+      {id: "20", opponent: "Napoli", score: "1-0", competition: "Champions League", date: "2023-04-12", milanScorers: "Bennacer 40'", opponentScorers: ""},
+      {id: "21", opponent: "Inter", score: "0-2", competition: "Champions League", date: "2023-05-10", milanScorers: "", opponentScorers: "Džeko 8'<br>Mkhitaryan 11'"},
+      {id: "22", opponent: "Verona", score: "3-1", competition: "Serie A", date: "2023-06-04", milanScorers: "Giroud 45'+2' (rig.)<br>Leão 85', 90'+2'", opponentScorers: "Faraoni 72'"},
+      {id: "23", opponent: "Juve", score: "0-1", competition: "Serie A", date: "2023-10-22", milanScorers: "", opponentScorers: "Locatelli 63'"},
+      {id: "24", opponent: "Udinese", score: "0-1", competition: "Serie A", date: "2023-11-04", milanScorers: "", opponentScorers: "Pereyra 62' (rig.)"},
+      {id: "25", opponent: "Paris Saint Germain", score: "2-1", competition: "Champions League", date: "2023-11-07", milanScorers: "Leão 12'<br>Giroud 50'", opponentScorers: "Škriniar 9'"},
+      {id: "26", opponent: "Cagliari", score: "4-1", competition: "Coppa Italia", date: "2024-01-02", milanScorers: "Jović 29', 42'<br>Chaka Traorè 50'<br>Leão 90'+1'", opponentScorers: "Azzi 87'"},
+      {id: "27", opponent: "Roma", score: "3-1", competition: "Serie A", date: "2024-01-14", milanScorers: "Adli 11'<br>Giroud 56'<br>Theo Hernández 84'", opponentScorers: "Paredes 69' (rig.)"},
+      {id: "28", opponent: "Atalanta", score: "1-1", competition: "Serie A", date: "2024-02-25", milanScorers: "Leão 3'", opponentScorers: "Koopmeiners 42' (rig.)"},
+      {id: "29", opponent: "Inter", score: "1-2", competition: "Serie A", date: "2024-04-22", milanScorers: "Tomori 80'", opponentScorers: "Acerbi 18'<br>Thuram 49'"},
+      {id: "30", opponent: "Genoa", score: "3-3", competition: "Serie A", date: "2024-05-05", milanScorers: "Florenzi 45'<br>Gabbia 72'<br>Giroud 75'", opponentScorers: "Retegui 5' (rig.)<br>Ekuban 48'<br>aut. Thiaw 87'"},
+      {id: "31", opponent: "Torino", score: "2-2", competition: "Serie A", date: "2024-08-17", milanScorers: "Morata 89'<br>Okafor 90'+5'", opponentScorers: "aut. Thiaw 30'<br>Zapata 50'"},
+      {id: "32", opponent: "Napoli", score: "0-2", competition: "Serie A", date: "2024-10-29", milanScorers: "", opponentScorers: "Lukaku 5'<br>Kvaratskhelia 43'"},
+      {id: "33", opponent: "Juve", score: "0-0", competition: "Serie A", date: "2024-11-23", milanScorers: "-", opponentScorers: "-"},
+      {id: "34", opponent: "Stella Rossa", score: "2-1", competition: "Champions League", date: "2024-12-11", milanScorers: "Leão 42'<br>Abraham 87'", opponentScorers: "Radonjić 67'"},
+      {id: "35", opponent: "Genoa", score: "0-0", competition: "Serie A", date: "2024-12-15", milanScorers: "-", opponentScorers: "-"},
+      {id: "36", opponent: "Roma", score: "1-1", competition: "Serie A", date: "2024-12-29", milanScorers: "Reijnders 16'", opponentScorers: "Dybala 23'"},
+      {id: "37", opponent: "Girona", score: "1-0", competition: "Champions League", date: "2025-01-22", milanScorers: "Leão 37'", opponentScorers: ""},
+      {id: "38", opponent: "Inter", score: "1-1", competition: "Serie A", date: "2025-02-02", milanScorers: "Reijnders 45'", opponentScorers: "de Vrij 90'+3'"},
+      {id: "39", opponent: "Roma", score: "3-1", competition: "Coppa Italia", date: "2025-02-05", milanScorers: "Abraham 16', 42'<br>João Félix 72'", opponentScorers: "Dovbyk 54'"},
+      {id: "40", opponent: "Bologna", score: "3-1", competition: "Serie A", date: "2025-05-09", milanScorers: "Gimenez 73', 90'+2'<br>Pulisic 79'", opponentScorers: "Orsolini 49'"},
+      {id: "41", opponent: "Cremonese", score: "1-2", competition: "Serie A", date: "2025-08-23", milanScorers: "Pavlović 45'+1'", opponentScorers: "Baschirotto 28'<br>Bonazzoli 61'"},
+      {id: "42", opponent: "Lecce", score: "3-0", competition: "Coppa Italia", date: "2025-09-23", milanScorers: "Gimenez 21'<br>Nkunku 51'<br>Pulisic 64'", opponentScorers: ""},
+      {id: "43", opponent: "Napoli", score: "2-1", competition: "Serie A", date: "2025-09-28", milanScorers: "Saelemaekers 3'<br>Pulisic 31'", opponentScorers: "De Bruyne 60' (rig.)"},
+      {id: "44", opponent: "Fiorentina", score: "2-1", competition: "Serie A", date: "2025-10-19", milanScorers: "Leão 63', 86' (rig.)", opponentScorers: "Gosens 56'"},
+      {id: "45", opponent: "Roma", score: "1-0", competition: "Serie A", date: "2025-11-02", milanScorers: "Pavlović 39'", opponentScorers: ""},
+      {id: "46", opponent: "Lazio", score: "1-0", competition: "Serie A", date: "2025-11-29", milanScorers: "Leão 51'", opponentScorers: ""},
+      {id: "47", opponent: "Parma", score: "0-1", competition: "Serie A", date: "2026-02-22", milanScorers: "", opponentScorers: "Troilo 84'"},
+      {id: "48", opponent: "Inter", score: "1-0", competition: "Serie A", date: "2026-03-08", milanScorers: "Estupiñán 35'", opponentScorers: ""},
+      {id: "49", opponent: "Udinese", score: "0-3", competition: "Serie A", date: "2026-04-11", milanScorers: "", opponentScorers: "aut. Bartesaghi 27'<br>Ekkelenkamp 37'<br>Atta 71'"},
+      {id: "50", opponent: "Cagliari", score: "1-2", competition: "Serie A", date: "2026-05-24", milanScorers: "Saelemaekers 2'", opponentScorers: "Borrelli 20'<br>Rodríguez 57'"},
+      {id: "51", opponent: "Atalanta", score: "3-2", competition: "Serie A", date: "2026-10-18", milanScorers: "Gonçalo Ramos 24' (rig.)<br>Rabiot 43'<br>Gila 57'", opponentScorers: "Gaetano 66'<br>Krstović 81'"},
+      {id: "52", opponent: "Inter", score: "3-1", competition: "Serie A", date: "2026-10-31", milanScorers: "Pulisic 4'<br>Rabiot 10'<br>Moreira 43'", opponentScorers: "Bastoni 22'"},
+      {id: "53", opponent: "Ferencvaros", score: "0-2", competition: "Europa League", date: "2026-11-05", milanScorers: "", opponentScorers: "Joseph 52', 66'"}
+    ];
+
+    const compLogos = { 'Serie A': 'seriea.png', 'Coppa Italia': 'coppaitalia.png', 'Champions League': 'champions.png', 'Europa League': 'europaleague.png' };
+
+    // Gestione memoria: in localStorage stanno SOLO le partite aggiunte dall'utente
+    // e gli id delle partite predefinite che ha eliminato.
+    function readJSON(key) {
+      try {
+        const v = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(v) ? v : [];
+      } catch (e) { return []; }
+    }
+
+    function loadUserMatches() {
+      const raw = readJSON('mySanSiro_UserMatches');
+      const initialIds = new Set(initialMatches.map(m => String(m.id)));
+      const seen = new Set();
+      const cleaned = raw.filter(m => {
+        if (!m || typeof m !== 'object' || m.id === undefined) return false;
+        const id = String(m.id);
+        // Scarta copie delle partite predefinite e duplicati (residui del vecchio bug)
+        if (initialIds.has(id) || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+      if (cleaned.length !== raw.length) {
+        localStorage.setItem('mySanSiro_UserMatches', JSON.stringify(cleaned));
+      }
+      return cleaned;
+    }
+
+    let deletedIds = readJSON('mySanSiro_DeletedIds').map(String);
+    let userMatches = loadUserMatches();
+    let matches = [...initialMatches, ...userMatches].filter(m => !deletedIds.includes(String(m.id)));
+
+    function saveUserMatches(list) {
+      userMatches = list;
+      localStorage.setItem('mySanSiro_UserMatches', JSON.stringify(userMatches));
+      matches = [...initialMatches, ...userMatches].filter(m => !deletedIds.includes(String(m.id)));
+      renderGames();
+    }
+
+    let isListVisible = false;
+
+    // Selettori DOM
+    const gameModal = document.getElementById('gameModal');
+    const openAddBtn = document.getElementById('openAddBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const gameFormElem = document.getElementById('gameFormElem');
+    const opponentInput = document.getElementById('opponentInput');
+    const scoreInput = document.getElementById('scoreInput');
+    const competitionRow = document.getElementById('competitionRow');
+    const selectedCompetitionInput = document.getElementById('selectedCompetition');
+    const dateInput = document.getElementById('dateInput');
+    const gamesListContainer = document.getElementById('gamesListContainer');
+    const toggleListBtn = document.getElementById('toggleListBtn');
+    const gamesCountBadge = document.getElementById('gamesCountBadge');
+    const gamesSection = document.getElementById('gamesSection');
+
+    competitionRow.querySelectorAll('.comp-square-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        competitionRow.querySelectorAll('.comp-square-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedCompetitionInput.value = btn.dataset.value;
+      });
+    });
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+    }
+
+    function getSeason(dateStr) {
+      const date = new Date(dateStr);
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      let startYear = (month >= 7) ? year : year - 1;
+      if (startYear < 2022) return "Stagioni 2010/2022";
+      return `Stagione ${startYear}/${String(startYear+1).slice(2)}`;
+    }
+
+    function renderGames() {
+      gamesCountBadge.textContent = matches.length;
+      const sorted = [...matches].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const seasonsOrder = ["Stagione 2026/27", "Stagione 2025/26", "Stagione 2024/25", "Stagione 2023/24", "Stagione 2022/23", "Stagioni 2010/2022"];
+      const grouped = {};
+      seasonsOrder.forEach(s => grouped[s] = []);
+      sorted.forEach(m => { const s = getSeason(m.date); if (grouped[s]) grouped[s].push(m); });
+
+      let html = '';
+      seasonsOrder.forEach(seasonName => {
+        const seasonMatches = grouped[seasonName];
+        if (seasonMatches && seasonMatches.length > 0) {
+          html += `<div class="season-heading">${seasonName}</div>`;
+          html += seasonMatches.map(m => {
+            let resClass = '';
+            if (m.score && m.score.includes('-')) {
+              const [mi, op] = m.score.split('-').map(Number);
+              if (!isNaN(mi) && !isNaN(op)) { if (mi > op) resClass = 'win'; else if (mi === op) resClass = 'draw'; else resClass = 'loss'; }
+            }
+            return `
+              <div class="game-card" onclick="this.classList.toggle('expanded')">
+                <div class="game-header"><div class="game-title">Milan - ${m.opponent}</div>${m.score ? `<div class="game-score ${resClass}">${m.score}</div>` : ''}</div>
+                ${m.highlights ? `
+                  <div class="game-highlights"><span class="highlights-label">Highlights:</span> <a class="highlights-link" href="${m.highlights}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Milan-${m.opponent}</a></div>
+                ` : ''}
+                <div class="game-details"><span class="comp-badge"><img src="${compLogos[m.competition]||''}" class="badge-icon">${m.competition}</span><span>${formatDate(m.date)}</span></div>
+                ${m.milanScorers !== undefined || m.opponentScorers !== undefined ? `
+                  <div class="game-scorers">
+                    <div class="scorers-title">Marcatori</div>
+                    <div class="scorers-cols">
+                      <div class="scorer-col ${m.opponentScorers ? '' : 'milan'}">
+                        <div class="scorer-col-title">MILAN</div>
+                        <div class="scorer-line">${m.milanScorers || ''}</div>
+                      </div>
+                      <div class="scorer-col">
+                        <div class="scorer-col-title">${m.opponent ? m.opponent.toUpperCase() : ''}</div>
+                        <div class="scorer-line">${m.opponentScorers || ''}</div>
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+                <button class="delete-match-btn" onclick="event.stopPropagation();deleteMatch('${m.id}')">Elimina</button>
+              </div>`;
+          }).join('');
+        }
+      });
+      gamesListContainer.innerHTML = html;
+    }
+
+    gameFormElem.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newMatch = { id: Date.now().toString(), opponent: opponentInput.value.trim(), score: scoreInput.value.trim(), competition: selectedCompetitionInput.value, date: dateInput.value };
+      saveUserMatches([newMatch, ...userMatches]);
+      gameModal.classList.remove('active');
+      gameFormElem.reset();
+    });
+
+    function toggleList() {
+      isListVisible = !isListVisible;
+      gamesSection.classList.toggle('hidden', !isListVisible);
+      toggleListBtn.classList.toggle('active-toggle', isListVisible);
+    }
+
+    openAddBtn.onclick = () => { dateInput.value = new Date().toISOString().split('T')[0]; gameModal.classList.add('active'); };
+    closeModalBtn.onclick = () => gameModal.classList.remove('active');
+    toggleListBtn.onclick = toggleList;
+    function deleteMatch(id) {
+      const targetId = String(id);
+      if (!confirm('Sei sicuro di voler eliminare questa partita?')) return;
+      const isInitial = initialMatches.some(m => String(m.id) === targetId);
+      if (isInitial) {
+        // Le partite predefinite non si possono togliere dall'array: si salva il loro id
+        deletedIds = [...new Set([...deletedIds, targetId])];
+        localStorage.setItem('mySanSiro_DeletedIds', JSON.stringify(deletedIds));
+        matches = [...initialMatches, ...userMatches].filter(m => !deletedIds.includes(String(m.id)));
+        renderGames();
+      } else {
+        saveUserMatches(userMatches.filter(m => String(m.id) !== targetId));
+      }
+    }
+
+    renderGames();
+  </script>
+</body>
+</html>
