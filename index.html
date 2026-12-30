@@ -279,7 +279,7 @@ function renderStats(){
 function cardHTML(m, i){
   const rc = resultClass(m.score);
   const hasScorers = m.milanScorers !== undefined || m.opponentScorers !== undefined;
-  return `<article class="card" style="animation-delay:${Math.min(i,14)*35}ms" data-id="${esc(m.id)}">
+  return `<article class="card" style="animation-delay:${Math.min(i,8)*25}ms" data-id="${esc(m.id)}">
     <div class="card-head">
       <div>
         <div class="teams">Milan <span class="vs">-</span> ${esc(m.opponent)}</div>
