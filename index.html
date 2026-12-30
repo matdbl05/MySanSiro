@@ -102,6 +102,14 @@
   .del{display:block;margin:14px auto 2px;background:var(--loss-bg);color:var(--loss);border:none;cursor:pointer;
        font:inherit;font-size:.85rem;font-weight:700;padding:8px 22px;border-radius:999px}
   .del:active{transform:scale(.96)}
+  .del-confirm{margin-top:14px;background:var(--loss-bg);border-radius:16px;padding:14px;text-align:center}
+  .del-confirm p{font-size:.9rem;font-weight:700;color:var(--loss);margin-bottom:10px}
+  .del-confirm .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .del-confirm button{border:none;cursor:pointer;font:inherit;font-size:.9rem;font-weight:750;
+                      padding:12px;border-radius:999px}
+  .del-confirm .yes{background:var(--loss);color:#fff}
+  .del-confirm .no{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .del-confirm button:active{transform:scale(.97)}
   .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:.95rem}
 
   /* ---------- Modale ---------- */
@@ -129,6 +137,11 @@
   .comp-btn img{width:34px;height:34px;object-fit:contain}
   .comp-btn.selected{border-color:var(--red);opacity:1;color:var(--ink);box-shadow:0 6px 16px rgba(227,6,19,.16)}
   .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .score-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+  .score-row .dash{font-size:1.4rem;font-weight:800;color:#b3b9c6;padding-bottom:12px}
+  .score-field label{text-align:center}
+  .score-field input{text-align:center;font-size:1.5rem;font-weight:800;padding:14px 8px;
+                     font-variant-numeric:tabular-nums}
   @media (min-width:560px){ .overlay{align-items:center;padding:20px} .sheet{border-radius:28px} }
 </style>
 </head>
@@ -173,8 +186,20 @@
         <div class="prefix"><span>Milan -</span><input type="text" id="opponentInput" required autocomplete="off" placeholder="Inter"></div>
       </div>
       <div class="field">
-        <label for="scoreInput">Risultato</label>
-        <input type="text" id="scoreInput" placeholder="es. 2-1" autocomplete="off" inputmode="numeric">
+        <label>Risultato</label>
+        <div class="score-row">
+          <div class="score-field">
+            <label for="goalsMilanInput">Gol Milan</label>
+            <input type="text" id="goalsMilanInput" placeholder="0" autocomplete="off"
+                   inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="next">
+          </div>
+          <span class="dash" aria-hidden="true">-</span>
+          <div class="score-field">
+            <label for="goalsOpponentInput">Gol avversario</label>
+            <input type="text" id="goalsOpponentInput" placeholder="0" autocomplete="off"
+                   inputmode="numeric" pattern="[0-9]*" maxlength="2" enterkeyhint="done">
+          </div>
+        </div>
       </div>
       <div class="field">
         <label>Competizione</label>
@@ -300,6 +325,13 @@ function cardHTML(m, i){
       </div>` : ""}
       ${m.highlights ? `<a class="hl" href="${esc(m.highlights)}" target="_blank" rel="noopener">▶ Highlights Milan-${esc(m.opponent)}</a>` : ""}
       <button class="del" data-del="${esc(m.id)}">Elimina partita</button>
+      <div class="del-confirm hidden" data-confirm="${esc(m.id)}">
+        <p>Eliminare Milan - ${esc(m.opponent)}?</p>
+        <div class="row">
+          <button type="button" class="no" data-del-no>Annulla</button>
+          <button type="button" class="yes" data-del-yes="${esc(m.id)}">Sì, elimina</button>
+        </div>
+      </div>
     </div>
   </article>`;
 }
@@ -322,8 +354,27 @@ function render(){
 }
 
 $("gamesList").addEventListener("click", e => {
+  const yes = e.target.closest("[data-del-yes]");
+  if(yes){ e.stopPropagation(); deleteMatch(yes.dataset.delYes); return; }
+  const no = e.target.closest("[data-del-no]");
+  if(no){
+    e.stopPropagation();
+    const box = no.closest(".del-confirm");
+    box.classList.add("hidden");
+    box.parentElement.querySelector("[data-del]").classList.remove("hidden");
+    return;
+  }
   const del = e.target.closest("[data-del]");
-  if(del){ e.stopPropagation(); deleteMatch(del.dataset.del); return; }
+  if(del){
+    e.stopPropagation();
+    // Conferma inline: confirm() nativo è bloccato/scomodo dentro l'iframe di MySpace
+    document.querySelectorAll(".del-confirm").forEach(b => b.classList.add("hidden"));
+    document.querySelectorAll("[data-del]").forEach(b => b.classList.remove("hidden"));
+    const box = del.parentElement.querySelector(".del-confirm");
+    del.classList.add("hidden");
+    box.classList.remove("hidden");
+    return;
+  }
   if(e.target.closest("a")) return;
   const card = e.target.closest(".card");
   if(card) card.classList.toggle("open");
@@ -331,7 +382,6 @@ $("gamesList").addEventListener("click", e => {
 
 function deleteMatch(id){
   const targetId = String(id);
-  if(!confirm("Sei sicuro di voler eliminare questa partita?")) return;
   if(initialMatches.some(m => String(m.id) === targetId)){
     deletedIds = [...new Set([...deletedIds, targetId])];
     localStorage.setItem("mySanSiro_DeletedIds", JSON.stringify(deletedIds));
@@ -364,12 +414,21 @@ $("competitionRow").querySelectorAll(".comp-btn").forEach(btn => {
   });
 });
 
+// Solo cifre nei campi gol (tastiera numerica iOS)
+["goalsMilanInput", "goalsOpponentInput"].forEach(id => {
+  $(id).addEventListener("input", e => {
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 2);
+  });
+});
+
 $("gameForm").addEventListener("submit", e => {
   e.preventDefault();
+  const goalsMilan = $("goalsMilanInput").value.trim() === "" ? 0 : parseInt($("goalsMilanInput").value, 10);
+  const goalsOpponent = $("goalsOpponentInput").value.trim() === "" ? 0 : parseInt($("goalsOpponentInput").value, 10);
   const newMatch = {
     id: Date.now().toString(),
     opponent: $("opponentInput").value.trim(),
-    score: $("scoreInput").value.trim(),
+    score: goalsMilan + "-" + goalsOpponent,
     competition: $("selectedCompetition").value,
     date: $("dateInput").value
   };
