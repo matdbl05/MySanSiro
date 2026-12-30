@@ -449,7 +449,10 @@ render();
 // Se il caricamento fallisce (offline/anteprima), restano i dati incorporati.
 (async function loadSharedMatches(){
   try {
-    const res = await fetch("matches.json?ts=" + Date.now(), {cache:"no-store"});
+    // raw.githubusercontent riflette subito i commit di Ultron, senza aspettare
+    // la ripubblicazione di GitHub Pages; matches.json relativo come riserva.
+    let res = await fetch("https://raw.githubusercontent.com/matdbl05/MySanSiro/main/matches.json?ts=" + Date.now(), {cache:"no-store"}).catch(() => null);
+    if(!res || !res.ok) res = await fetch("matches.json?ts=" + Date.now(), {cache:"no-store"});
     if(!res.ok) return;
     const data = await res.json();
     const list = Array.isArray(data) ? data : data.matches;
