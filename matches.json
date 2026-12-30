@@ -476,5 +476,14 @@
     "date": "2026-11-05",
     "milanScorers": "",
     "opponentScorers": "Joseph 52', 66'"
+  },
+  {
+    "id": "54",
+    "opponent": "Como",
+    "score": "1-1",
+    "competition": "Serie A",
+    "date": "2026-12-19",
+    "milanScorers": "Pulisic 40'",
+    "opponentScorers": "Nico Paz 62'"
   }
 ]
