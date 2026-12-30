@@ -485,5 +485,14 @@
     "date": "2026-12-19",
     "milanScorers": "Pulisic 40'",
     "opponentScorers": "Nico Paz 62'"
+  },
+  {
+    "id": "55",
+    "opponent": "Frosinone",
+    "score": "5-1",
+    "competition": "Serie A",
+    "date": "2026-11-22",
+    "milanScorers": "Calvani (aut.) 4'<br>Gonçalo Ramos 19'<br>Jashari 48'<br>Cisse 60'<br>Pulisic 68'",
+    "opponentScorers": "Masini 25'"
   }
 ]
