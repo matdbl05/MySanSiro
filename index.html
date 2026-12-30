@@ -76,18 +76,20 @@
   .card:active{transform:scale(.99)}
   .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--red),var(--red-dark))}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .card-head{display:grid;grid-template-columns:minmax(0,1fr) 58px 12px;align-items:center;column-gap:8px}
+  .card-head>*:first-child{min-width:0}
   .teams{font-size:1.02rem;font-weight:750;letter-spacing:-.01em}
   .teams .vs{color:#b3b9c6;font-weight:600;margin:0 2px}
-  .meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.8rem;color:var(--muted)}
+  .meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;font-size:.8rem;color:var(--muted)}
   .comp{display:inline-flex;align-items:center;gap:5px;background:#f3f4f8;border:1px solid var(--line);
-        padding:2px 9px 2px 5px;border-radius:999px;font-weight:650;color:#3c4252}
+        padding:2px 9px 2px 5px;border-radius:999px;font-weight:650;color:#3c4252;white-space:nowrap}
   .comp img{width:15px;height:15px;object-fit:contain}
-  .score{flex:none;font-size:1rem;font-weight:800;padding:5px 12px;border-radius:999px;letter-spacing:.02em}
+  .score{width:58px;justify-self:stretch;text-align:center;font-size:1rem;font-weight:800;
+         font-variant-numeric:tabular-nums;padding:5px 0;border-radius:999px;letter-spacing:.02em}
   .score.win{color:var(--green);background:var(--green-bg)}
   .score.draw{color:var(--yellow);background:var(--yellow-bg)}
   .score.loss{color:var(--loss);background:var(--loss-bg)}
-  .chev{flex:none;color:#c3c9d6;transition:transform .25s ease;font-size:.8rem}
+  .chev{width:12px;text-align:center;color:#c3c9d6;transition:transform .25s ease;font-size:.8rem}
   .card.open .chev{transform:rotate(180deg)}
   .details{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .card.open .details{display:block;animation:rise .3s ease both}
@@ -288,7 +290,7 @@ function cardHTML(m, i){
           <span>${formatDate(m.date)}</span>
         </div>
       </div>
-      ${m.score ? `<span class="score ${rc}">${esc(m.score)}</span>` : ""}
+      ${m.score ? `<span class="score ${rc}">${esc(m.score)}</span>` : `<span aria-hidden="true"></span>`}
       <span class="chev">▾</span>
     </div>
     <div class="details">
